@@ -1,0 +1,2235 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Aurora Noël — 小嘟嘟，圣诞快乐</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Noto+Sans+SC:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #040814;
+      --glass-bg: rgba(8, 18, 36, 0.52);
+      --glass-border: rgba(154, 215, 255, 0.18);
+      --glass-hover: rgba(18, 38, 70, 0.72);
+      --gold: #f5d380;
+      --gold-soft: rgba(245, 211, 128, 0.25);
+      --aurora: #4ef2c9;
+      --text-main: #f3f7ff;
+      --text-muted: rgba(214, 229, 252, 0.68);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 25%, #0c1d3d 0%, #061024 55%, #030712 100%);
+      color: var(--text-main);
+      font-family: "Noto Sans SC", -apple-system, BlinkMacSystemFont, sans-serif;
+      user-select: none;
+    }
+
+    #scene-container {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      cursor: grab;
+    }
+    #scene-container:active {
+      cursor: grabbing;
+    }
+
+    /* 通用毛玻璃卡片 */
+    .glass {
+      background: var(--glass-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 10px 32px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    /* 顶部左区：品牌 + 标题 + 倒计时 + 祝福语 */
+    .hud-top-left {
+      position: fixed;
+      top: 24px;
+      left: 26px;
+      z-index: 10;
+      max-width: 340px;
+      pointer-events: auto;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--aurora);
+      font-weight: 500;
+      margin-bottom: 4px;
+      text-shadow: 0 0 14px rgba(78, 242, 201, 0.45);
+    }
+
+    .brand-icon {
+      display: inline-flex;
+      width: 18px;
+      height: 18px;
+      align-items: center;
+      justify-content: center;
+      animation: slowSpin 14s linear infinite;
+    }
+
+    @keyframes slowSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .main-title {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: clamp(32px, 4.4vw, 48px);
+      font-weight: 600;
+      line-height: 1.04;
+      letter-spacing: 0.02em;
+      background: linear-gradient(135deg, #fffdf5 0%, #f7dfa0 52%, #b9f3e4 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 4px 18px rgba(245, 211, 128, 0.28));
+      margin-bottom: 14px;
+    }
+
+    /* 倒计时面板 */
+    .countdown-card {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      margin-bottom: 12px;
+    }
+
+    .cd-unit {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 38px;
+    }
+
+    .cd-num {
+      font-variant-numeric: tabular-nums;
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--gold);
+      line-height: 1.1;
+      text-shadow: 0 0 12px rgba(245, 211, 128, 0.35);
+    }
+
+    .cd-label {
+      font-size: 10px;
+      color: var(--text-muted);
+      letter-spacing: 0.08em;
+      margin-top: 2px;
+    }
+
+    .cd-sep {
+      color: rgba(245, 211, 128, 0.45);
+      font-size: 16px;
+      margin-top: -10px;
+    }
+
+    /* 祝福语条 */
+    .greeting-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 14px;
+      border-radius: 999px;
+      max-width: 100%;
+    }
+
+    .greeting-text {
+      font-size: 14px;
+      color: #fff8e7;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 245px;
+    }
+
+    .icon-mini-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--gold);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .icon-mini-btn:hover {
+      background: rgba(245, 211, 128, 0.22);
+      transform: scale(1.08);
+    }
+
+    /* 顶部右区：性能监控 + 环境开关 */
+    .hud-top-right {
+      position: fixed;
+      top: 24px;
+      right: 24px;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 10px;
+    }
+
+    .perf-badge {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+    }
+
+    .perf-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #34d399;
+      box-shadow: 0 0 8px #34d399;
+    }
+
+    .env-toggles {
+      display: flex;
+      gap: 8px;
+    }
+
+    .pill-btn {
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid var(--glass-border);
+      background: var(--glass-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: var(--text-main);
+      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: all 0.22s ease;
+    }
+
+    .pill-btn:hover {
+      background: var(--glass-hover);
+      border-color: rgba(245, 211, 128, 0.45);
+      transform: translateY(-1px);
+    }
+
+    .pill-btn.active {
+      border-color: rgba(78, 242, 201, 0.55);
+      background: rgba(16, 62, 68, 0.58);
+      color: #d9fff6;
+      box-shadow: 0 0 16px rgba(78, 242, 201, 0.2);
+    }
+
+    /* 右侧垂直功能栏 */
+    .hud-right-rail {
+      position: fixed;
+      right: 24px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 10px 8px;
+      border-radius: 20px;
+    }
+
+    .rail-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      cursor: pointer;
+      transition: all 0.22s ease;
+      position: relative;
+    }
+
+    .rail-btn span {
+      font-size: 9px;
+      color: var(--text-muted);
+      line-height: 1;
+    }
+
+    .rail-btn:hover {
+      background: rgba(245, 211, 128, 0.16);
+      border-color: rgba(245, 211, 128, 0.45);
+      color: var(--gold);
+      transform: translateX(-2px);
+    }
+
+    .rail-btn.active {
+      background: rgba(78, 242, 201, 0.18);
+      border-color: rgba(78, 242, 201, 0.6);
+      color: var(--aurora);
+      box-shadow: 0 0 16px rgba(78, 242, 201, 0.22);
+    }
+
+    .rail-btn.active span {
+      color: #c8fff1;
+    }
+
+    /* 左下角交互提示 */
+    .hud-bottom-left {
+      position: fixed;
+      left: 26px;
+      bottom: 22px;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 15px;
+      border-radius: 999px;
+      font-size: 12px;
+      color: var(--text-muted);
+      letter-spacing: 0.03em;
+    }
+
+    .hint-accent {
+      color: var(--gold);
+      font-weight: 500;
+    }
+
+    /* 右下角摄像头手势状态面板 */
+    .gesture-panel {
+      position: fixed;
+      right: 24px;
+      bottom: 22px;
+      z-index: 12;
+      width: 210px;
+      border-radius: 16px;
+      overflow: hidden;
+      transition: all 0.3s ease;
+    }
+
+    .gesture-panel.collapsed {
+      width: auto;
+    }
+
+    .gesture-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      font-size: 12px;
+      color: var(--text-main);
+    }
+
+    .gesture-status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #64748b;
+      transition: all 0.25s;
+    }
+
+    .gesture-status-dot.on {
+      background: var(--aurora);
+      box-shadow: 0 0 10px var(--aurora);
+    }
+
+    .gesture-video-wrap {
+      position: relative;
+      width: 100%;
+      height: 124px;
+      background: #020611;
+      display: none;
+    }
+
+    .gesture-panel.open .gesture-video-wrap {
+      display: block;
+    }
+
+    #gesture-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scaleX(-1);
+      opacity: 0.65;
+    }
+
+    #gesture-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      transform: scaleX(-1);
+    }
+
+    .gesture-label {
+      position: absolute;
+      left: 8px;
+      bottom: 8px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      background: rgba(4, 10, 22, 0.72);
+      border: 1px solid rgba(78, 242, 201, 0.35);
+      color: var(--aurora);
+    }
+
+    .gesture-tips {
+      display: none;
+      padding: 8px 12px 10px;
+      font-size: 11px;
+      line-height: 1.55;
+      color: var(--text-muted);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .gesture-panel.open .gesture-tips {
+      display: block;
+    }
+
+    /* 照片特写操作浮层 */
+    .photo-focus-bar {
+      position: fixed;
+      left: 50%;
+      bottom: 28px;
+      transform: translateX(-50%) translateY(20px);
+      z-index: 15;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .photo-focus-bar.visible {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .photo-caption {
+      font-size: 13px;
+      color: #fff6de;
+      padding: 0 6px;
+      max-width: 240px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* 编辑祝福语弹窗 */
+    .modal-mask {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(2, 6, 16, 0.65);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-mask.show {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 380px;
+      border-radius: 20px;
+      padding: 22px;
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--gold);
+      margin-bottom: 14px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .field-input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(154, 215, 255, 0.22);
+      background: rgba(4, 10, 24, 0.72);
+      color: #fff;
+      font-size: 14px;
+      outline: none;
+      margin-bottom: 14px;
+    }
+
+    .field-input:focus {
+      border-color: var(--aurora);
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .btn-primary {
+      padding: 9px 18px;
+      border-radius: 10px;
+      border: none;
+      background: linear-gradient(135deg, #f5d380, #eab308);
+      color: #1c1302;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .btn-ghost {
+      padding: 9px 16px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    /* Toast 提示 */
+    .toast {
+      position: fixed;
+      top: 26px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-16px);
+      z-index: 50;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      color: #e8fff9;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.28s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    #photo-upload-input {
+      display: none;
+    }
+
+    /* 移动端自适应 */
+    @media (max-width: 768px) {
+      .hud-top-left {
+        top: 14px;
+        left: 14px;
+        max-width: 230px;
+      }
+      .main-title {
+        font-size: 28px;
+        margin-bottom: 8px;
+      }
+      .countdown-card {
+        padding: 7px 10px;
+        gap: 6px;
+      }
+      .cd-num {
+        font-size: 16px;
+      }
+      .cd-unit {
+        min-width: 28px;
+      }
+      .greeting-bar {
+        padding: 6px 10px;
+      }
+      .greeting-text {
+        font-size: 12px;
+        max-width: 160px;
+      }
+      .hud-top-right {
+        top: 14px;
+        right: 14px;
+      }
+      .perf-badge {
+        display: none;
+      }
+      .pill-btn {
+        height: 32px;
+        padding: 0 9px;
+        font-size: 11px;
+      }
+      .hud-right-rail {
+        right: 12px;
+        padding: 8px 6px;
+        gap: 8px;
+      }
+      .rail-btn {
+        width: 40px;
+        height: 40px;
+      }
+      .hud-bottom-left {
+        left: 14px;
+        bottom: 14px;
+        padding: 7px 12px;
+        font-size: 11px;
+      }
+      .gesture-panel {
+        right: 12px;
+        bottom: 62px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="scene-container"></div>
+
+  <!-- 左上角品牌、倒计时与祝福语 -->
+  <header class="hud-top-left">
+    <div class="brand-row">
+      <span class="brand-icon" aria-hidden="true">❄</span>
+      <span>Aurora Noël</span>
+    </div>
+    <h1 class="main-title">Merry Christmas</h1>
+
+    <div class="countdown-card glass" title="距离圣诞节倒计时">
+      <div class="cd-unit">
+        <span class="cd-num" id="cd-days">00</span>
+        <span class="cd-label">DAYS</span>
+      </div>
+      <span class="cd-sep">:</span>
+      <div class="cd-unit">
+        <span class="cd-num" id="cd-hours">00</span>
+        <span class="cd-label">HRS</span>
+      </div>
+      <span class="cd-sep">:</span>
+      <div class="cd-unit">
+        <span class="cd-num" id="cd-mins">00</span>
+        <span class="cd-label">MIN</span>
+      </div>
+      <span class="cd-sep">:</span>
+      <div class="cd-unit">
+        <span class="cd-num" id="cd-secs">00</span>
+        <span class="cd-label">SEC</span>
+      </div>
+    </div>
+
+    <div class="greeting-bar glass">
+      <span class="greeting-text" id="greeting-display">小嘟嘟，圣诞快乐！ ✨</span>
+      <button class="icon-mini-btn" id="btn-edit-greeting" title="编辑祝福语">✎</button>
+    </div>
+  </header>
+
+  <!-- 右上角性能指示与环境开关 -->
+  <div class="hud-top-right">
+    <div class="perf-badge glass">
+      <span class="perf-dot"></span>
+      <span id="perf-fps">60 FPS</span>
+      <span>·</span>
+      <span id="perf-particles">6.2K PTS</span>
+    </div>
+    <div class="env-toggles">
+      <button class="pill-btn active" id="btn-aurora" title="切换极光">🌌 极光</button>
+      <button class="pill-btn active" id="btn-snow" title="切换飘雪">❄ 飘雪</button>
+      <button class="pill-btn" id="btn-music" title="播放/暂停八音盒音乐">♪ 音乐</button>
+    </div>
+  </div>
+
+  <!-- 右侧功能栏 -->
+  <aside class="hud-right-rail glass">
+    <button class="rail-btn" id="btn-morph" title="散开 / 聚合圣诞树 (空格或长按)">
+      <div>✨</div>
+      <span id="morph-label">散开</span>
+    </button>
+    <button class="rail-btn" id="btn-photo-focus" title="浏览悬浮照片墙特写">
+      <div>🖼</div>
+      <span>照片</span>
+    </button>
+    <button class="rail-btn" id="btn-upload-photo" title="上传自定义照片到圣诞树相框">
+      <div>＋</div>
+      <span>传图</span>
+    </button>
+    <button class="rail-btn" id="btn-gesture-toggle" title="开启/关闭摄像头手势控制">
+      <div>✋</div>
+      <span>手势</span>
+    </button>
+    <button class="rail-btn" id="btn-share" title="复制专属祝福分享链接">
+      <div>🔗</div>
+      <span>分享</span>
+    </button>
+  </aside>
+
+  <!-- 左下角操作指引 -->
+  <div class="hud-bottom-left glass">
+    <span><span class="hint-accent">拖动</span>旋转 · <span class="hint-accent">滚轮</span>缩放 · <span class="hint-accent">长按</span>聚散 · <span class="hint-accent">点击相框</span>放大</span>
+  </div>
+
+  <!-- 右下角手势识别状态面板 -->
+  <div class="gesture-panel glass collapsed" id="gesture-panel">
+    <div class="gesture-header">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span class="gesture-status-dot" id="gesture-dot"></span>
+        <span id="gesture-title">手势控制：未开启</span>
+      </div>
+    </div>
+    <div class="gesture-video-wrap">
+      <video id="gesture-video" playsinline muted></video>
+      <canvas id="gesture-canvas" width="210" height="124"></canvas>
+      <div class="gesture-label" id="gesture-detected">等待手势...</div>
+    </div>
+    <div class="gesture-tips">
+      🖐 张手：散开星海并左右控角<br />
+      👌 捏合：放大展示照片特写<br />
+      ✊ 握拳：聚合成完整圣诞树
+    </div>
+  </div>
+
+  <!-- 照片特写切换栏 -->
+  <div class="photo-focus-bar glass" id="photo-focus-bar">
+    <button class="icon-mini-btn" id="btn-prev-photo" title="上一张">‹</button>
+    <span class="photo-caption" id="photo-caption">冬夜星愿 · 圣诞快乐</span>
+    <button class="icon-mini-btn" id="btn-next-photo" title="下一张">›</button>
+    <button class="icon-mini-btn" id="btn-close-photo" title="返回圣诞树">✕</button>
+  </div>
+
+  <!-- 编辑祝福语弹窗 -->
+  <div class="modal-mask" id="greeting-modal">
+    <div class="modal-card glass">
+      <div class="modal-title">定制你的专属圣诞祝福</div>
+      <label class="field-label" for="input-greeting">祝福语内容（会显示在左上角，并可生成链接发给 ta）</label>
+      <input class="field-input" id="input-greeting" type="text" maxlength="40" placeholder="例如：奶蛙，圣诞快乐！" />
+      <label class="field-label" for="input-title">主标题（留空默认 Merry Christmas）</label>
+      <input class="field-input" id="input-title" type="text" maxlength="32" placeholder="Merry Christmas" />
+      <div class="modal-actions">
+        <button class="btn-ghost" id="btn-cancel-modal">取消</button>
+        <button class="btn-primary" id="btn-save-modal">保存生效</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast 反馈 -->
+  <div class="toast glass" id="toast"></div>
+
+  <!-- 隐藏的图片上传控件 -->
+  <input id="photo-upload-input" type="file" accept="image/*" multiple />
+
+  <!-- Three.js 与 OrbitControls（ES Module CDN） -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    /* =========================================================
+     * 1. 状态与 URL 参数读取（支持自定义祝福语分享给 ta）
+     * ========================================================= */
+    const urlParams = new URLSearchParams(window.location.search);
+    const savedGreeting = localStorage.getItem('aurora_noel_greeting');
+    const savedTitle = localStorage.getItem('aurora_noel_title');
+
+    const state = {
+      greeting: urlParams.get('msg') || savedGreeting || '小嘟嘟，圣诞快乐！ ✨',
+      title: urlParams.get('title') || savedTitle || 'Merry Christmas',
+      scattered: false,
+      morphProgress: 0,       // 0 = 圣诞树形态, 1 = 漫天星海散开形态
+      focusedPhotoIndex: -1,  // >= 0 时放大特写对应照片
+      auroraEnabled: true,
+      snowEnabled: true,
+      musicEnabled: false,
+      gestureEnabled: false,
+      handTargetAzimuth: null,
+      pointerDownTime: 0,
+      longPressTimer: null,
+      longPressTriggered: false,
+      isDragging: false,
+      pointerDownPos: { x: 0, y: 0 },
+    };
+
+    const greetingDisplay = document.getElementById('greeting-display');
+    const mainTitleEl = document.querySelector('.main-title');
+    greetingDisplay.textContent = state.greeting;
+    mainTitleEl.textContent = state.title;
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    /* =========================================================
+     * 2. 圣诞节倒计时
+     * ========================================================= */
+    function updateCountdown() {
+      const now = new Date();
+      let targetYear = now.getFullYear();
+      let christmas = new Date(targetYear, 11, 25, 0, 0, 0);
+      if (now > christmas) {
+        christmas = new Date(targetYear + 1, 11, 25, 0, 0, 0);
+      }
+      const diff = Math.max(0, christmas.getTime() - now.getTime());
+      const days = Math.floor(diff / 86400000);
+      const hours = Math.floor((diff % 86400000) / 3600000);
+      const mins = Math.floor((diff % 3600000) / 60000);
+      const secs = Math.floor((diff % 60000) / 1000);
+
+      document.getElementById('cd-days').textContent = String(days).padStart(2, '0');
+      document.getElementById('cd-hours').textContent = String(hours).padStart(2, '0');
+      document.getElementById('cd-mins').textContent = String(mins).padStart(2, '0');
+      document.getElementById('cd-secs').textContent = String(secs).padStart(2, '0');
+    }
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+
+    /* =========================================================
+     * 3. Three.js 场景初始化
+     * ========================================================= */
+    const container = document.getElementById('scene-container');
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x050d1e, 0.018);
+
+    const camera = new THREE.PerspectiveCamera(
+      46,
+      window.innerWidth / window.innerHeight,
+      0.1,
+      200
+    );
+    camera.position.set(0, 4.8, 17.5);
+
+    const renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      alpha: true,
+      powerPreference: 'high-performance',
+    });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+    container.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.055;
+    controls.enablePan = false;
+    controls.minDistance = 7.5;
+    controls.maxDistance = 30;
+    controls.maxPolarAngle = Math.PI * 0.56;
+    controls.minPolarAngle = Math.PI * 0.16;
+    controls.target.set(0, 3.6, 0);
+    controls.autoRotate = true;
+    controls.autoRotateSpeed = 0.55;
+
+    // 灯光系统
+    const ambientLight = new THREE.AmbientLight(0x88b4e8, 0.72);
+    scene.add(ambientLight);
+
+    const warmTopLight = new THREE.PointLight(0xffd880, 3.2, 28, 1.5);
+    warmTopLight.position.set(0, 9.2, 0);
+    scene.add(warmTopLight);
+
+    const baseGlowLight = new THREE.PointLight(0xffb85c, 2.2, 18, 1.8);
+    baseGlowLight.position.set(0, 0.8, 0);
+    scene.add(baseGlowLight);
+
+    const auroraLight = new THREE.DirectionalLight(0x4ef2c9, 0.85);
+    auroraLight.position.set(-10, 14, -12);
+    scene.add(auroraLight);
+
+    /* =========================================================
+     * 4. 动态极光幕布（自定义 GLSL 着色器）
+     * ========================================================= */
+    const auroraUniforms = {
+      uTime: { value: 0 },
+      uOpacity: { value: 1.0 },
+    };
+
+    const auroraMaterial = new THREE.ShaderMaterial({
+      uniforms: auroraUniforms,
+      transparent: true,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+      blending: THREE.AdditiveBlending,
+      vertexShader: `
+        varying vec2 vUv;
+        uniform float uTime;
+        void main() {
+          vUv = uv;
+          vec3 pos = position;
+          float wave = sin(pos.x * 0.12 + uTime * 0.45) * 1.4
+                     + cos(pos.x * 0.24 - uTime * 0.3) * 0.8;
+          pos.z += wave;
+          pos.y += sin(pos.x * 0.08 + uTime * 0.25) * 0.6;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
+        }
+      `,
+      fragmentShader: `
+        varying vec2 vUv;
+        uniform float uTime;
+        uniform float uOpacity;
+
+        float hash(vec2 p) {
+          return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+        }
+
+        float noise(vec2 p) {
+          vec2 i = floor(p);
+          vec2 f = fract(p);
+          vec2 u = f * f * (3.0 - 2.0 * f);
+          return mix(
+            mix(hash(i + vec2(0.0, 0.0)), hash(i + vec2(1.0, 0.0)), u.x),
+            mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x),
+            u.y
+          );
+        }
+
+        void main() {
+          float x = vUv.x * 6.0;
+          float n1 = noise(vec2(x + uTime * 0.14, vUv.y * 1.6 - uTime * 0.08));
+          float n2 = noise(vec2(x * 2.1 - uTime * 0.1, vUv.y * 2.8));
+          float curtain = smoothstep(0.18, 0.85, n1 * 0.7 + n2 * 0.45);
+
+          float verticalFade = smoothstep(0.0, 0.28, vUv.y) * smoothstep(1.0, 0.18, vUv.y);
+          float edgeFade = smoothstep(0.0, 0.14, vUv.x) * smoothstep(1.0, 0.86, vUv.x);
+
+          vec3 colTeal = vec3(0.16, 0.94, 0.76);
+          vec3 colBlue = vec3(0.20, 0.66, 0.98);
+          vec3 colViolet = vec3(0.48, 0.42, 0.95);
+          vec3 color = mix(colTeal, colBlue, vUv.y * 0.9);
+          color = mix(color, colViolet, smoothstep(0.45, 0.95, vUv.y) * 0.55);
+
+          float alpha = curtain * verticalFade * edgeFade * 0.46 * uOpacity;
+          gl_FragColor = vec4(color, alpha);
+        }
+      `,
+    });
+
+    const auroraGroup = new THREE.Group();
+    const auroraArc1 = new THREE.Mesh(
+      new THREE.PlaneGeometry(66, 18, 80, 12),
+      auroraMaterial
+    );
+    auroraArc1.position.set(0, 14.5, -26);
+    auroraArc1.rotation.y = 0.08;
+    auroraGroup.add(auroraArc1);
+
+    const auroraArc2 = new THREE.Mesh(
+      new THREE.PlaneGeometry(54, 14, 64, 10),
+      auroraMaterial
+    );
+    auroraArc2.position.set(-12, 16, -22);
+    auroraArc2.rotation.y = 0.52;
+    auroraGroup.add(auroraArc2);
+
+    scene.add(auroraGroup);
+
+    /* =========================================================
+     * 5. 远景低多边形雪山剪影 + 地面暖金光晕
+     * ========================================================= */
+    function createMountains() {
+      const group = new THREE.Group();
+      const mountainMat = new THREE.MeshStandardMaterial({
+        color: 0x0a1730,
+        roughness: 0.92,
+        metalness: 0.08,
+        flatShading: true,
+      });
+
+      const peakCount = 26;
+      for (let i = 0; i < peakCount; i++) {
+        const angle = (i / peakCount) * Math.PI * 2;
+        const radius = 34 + (i % 3) * 7;
+        const height = 6.5 + Math.sin(i * 1.9) * 3.5 + (i % 4) * 1.4;
+        const baseR = 6 + (i % 3) * 2.5;
+        const cone = new THREE.Mesh(
+          new THREE.ConeGeometry(baseR, height, 5),
+          mountainMat
+        );
+        cone.position.set(
+          Math.cos(angle) * radius,
+          height * 0.42 - 1.2,
+          Math.sin(angle) * radius
+        );
+        cone.rotation.y = i * 0.7;
+        group.add(cone);
+      }
+      return group;
+    }
+    scene.add(createMountains());
+
+    // 地面与金色暖光晕
+    const groundGeo = new THREE.CircleGeometry(46, 64);
+    const groundMat = new THREE.MeshStandardMaterial({
+      color: 0x061022,
+      roughness: 0.85,
+      metalness: 0.15,
+    });
+    const ground = new THREE.Mesh(groundGeo, groundMat);
+    ground.rotation.x = -Math.PI / 2;
+    ground.position.y = -0.35;
+    scene.add(ground);
+
+    function createRadialGlowTexture(innerColor, midColor) {
+      const c = document.createElement('canvas');
+      c.width = 256;
+      c.height = 256;
+      const ctx = c.getContext('2d');
+      const g = ctx.createRadialGradient(128, 128, 4, 128, 128, 128);
+      g.addColorStop(0, innerColor);
+      g.addColorStop(0.38, midColor);
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 256, 256);
+      return new THREE.CanvasTexture(c);
+    }
+
+    const baseGlowPlane = new THREE.Mesh(
+      new THREE.PlaneGeometry(11.5, 11.5),
+      new THREE.MeshBasicMaterial({
+        map: createRadialGlowTexture('rgba(255, 214, 122, 0.78)', 'rgba(245, 178, 72, 0.22)'),
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+      })
+    );
+    baseGlowPlane.rotation.x = -Math.PI / 2;
+    baseGlowPlane.position.y = -0.32;
+    scene.add(baseGlowPlane);
+
+    /* =========================================================
+     * 6. 3D 圣诞树粒子系统（支持圣诞树 <-> 星海丝滑变形）
+     * ========================================================= */
+    const TREE_HEIGHT = 8.8;
+    const TREE_BASE_Y = 0.0;
+    const TREE_PARTICLE_COUNT = 4600;
+    const RIBBON_PARTICLE_COUNT = 950;
+    const TOTAL_TREE_POINTS = TREE_PARTICLE_COUNT + RIBBON_PARTICLE_COUNT;
+
+    const treePositions = new Float32Array(TOTAL_TREE_POINTS * 3);
+    const scatterPositions = new Float32Array(TOTAL_TREE_POINTS * 3);
+    const colors = new Float32Array(TOTAL_TREE_POINTS * 3);
+    const sizes = new Float32Array(TOTAL_TREE_POINTS);
+    const phases = new Float32Array(TOTAL_TREE_POINTS);
+
+    const paletteGreen = [
+      new THREE.Color('#0d9488'),
+      new THREE.Color('#10b981'),
+      new THREE.Color('#34d399'),
+      new THREE.Color('#059669'),
+      new THREE.Color('#a7f3d0'),
+    ];
+    const paletteGold = [
+      new THREE.Color('#fde68a'),
+      new THREE.Color('#f59e0b'),
+      new THREE.Color('#fffbeb'),
+      new THREE.Color('#7dd3fc'),
+    ];
+
+    for (let i = 0; i < TOTAL_TREE_POINTS; i++) {
+      const isRibbon = i >= TREE_PARTICLE_COUNT;
+      let tx, ty, tz, col, sz;
+
+      if (!isRibbon) {
+        // 树体粒子：带自然松枝层叠感的圆锥分布
+        const hNorm = Math.pow(Math.random(), 0.88);
+        ty = TREE_BASE_Y + hNorm * TREE_HEIGHT;
+        const maxR = (1 - hNorm) * 3.35;
+        // 松枝层波浪起伏
+        const tierWave = 1 + 0.14 * Math.sin(hNorm * Math.PI * 10);
+        const rShell = Math.pow(Math.random(), 0.42);
+        const radius = maxR * tierWave * rShell;
+        const angle = Math.random() * Math.PI * 2;
+
+        tx = Math.cos(angle) * radius;
+        tz = Math.sin(angle) * radius;
+
+        const sparkle = Math.random();
+        if (sparkle > 0.83) {
+          col = paletteGold[Math.floor(Math.random() * paletteGold.length)];
+          sz = 1.6 + Math.random() * 1.9;
+        } else {
+          col = paletteGreen[Math.floor(Math.random() * paletteGreen.length)];
+          sz = 1.0 + Math.random() * 1.5;
+        }
+      } else {
+        // 双螺旋暖金流光带
+        const idx = i - TREE_PARTICLE_COUNT;
+        const t = idx / RIBBON_PARTICLE_COUNT;
+        const strand = idx % 2 === 0 ? 0 : Math.PI;
+        const turns = 4.6;
+        const angle = t * Math.PI * 2 * turns + strand;
+        const radius = (1 - t) * 3.45 + 0.14;
+        ty = TREE_BASE_Y + 0.25 + t * (TREE_HEIGHT - 0.35);
+        tx = Math.cos(angle) * radius + (Math.random() - 0.5) * 0.14;
+        tz = Math.sin(angle) * radius + (Math.random() - 0.5) * 0.14;
+        col = idx % 5 === 0 ? new THREE.Color('#ffffff') : new THREE.Color('#fcd34d');
+        sz = 1.8 + Math.random() * 1.6;
+      }
+
+      treePositions[i * 3] = tx;
+      treePositions[i * 3 + 1] = ty;
+      treePositions[i * 3 + 2] = tz;
+
+      // 散开星海目标位置（球壳星云）
+      const u = Math.random();
+      const v = Math.random();
+      const theta = u * 2.0 * Math.PI;
+      const phi = Math.acos(2.0 * v - 1.0);
+      const sr = 5.5 + Math.random() * 9.5;
+      scatterPositions[i * 3] = sr * Math.sin(phi) * Math.cos(theta);
+      scatterPositions[i * 3 + 1] = 4.2 + sr * Math.cos(phi) * 0.62;
+      scatterPositions[i * 3 + 2] = sr * Math.sin(phi) * Math.sin(theta);
+
+      colors[i * 3] = col.r;
+      colors[i * 3 + 1] = col.g;
+      colors[i * 3 + 2] = col.b;
+      sizes[i] = sz;
+      phases[i] = Math.random() * Math.PI * 2;
+    }
+
+    const treeGeo = new THREE.BufferGeometry();
+    treeGeo.setAttribute('position', new THREE.BufferAttribute(treePositions, 3));
+    treeGeo.setAttribute('aScatter', new THREE.BufferAttribute(scatterPositions, 3));
+    treeGeo.setAttribute('aColor', new THREE.BufferAttribute(colors, 3));
+    treeGeo.setAttribute('aSize', new THREE.BufferAttribute(sizes, 1));
+    treeGeo.setAttribute('aPhase', new THREE.BufferAttribute(phases, 1));
+
+    const treeUniforms = {
+      uTime: { value: 0 },
+      uMorph: { value: 0 },
+      uPixelRatio: { value: Math.min(window.devicePixelRatio, 2) },
+    };
+
+    const treeMat = new THREE.ShaderMaterial({
+      uniforms: treeUniforms,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      vertexShader: `
+        attribute vec3 aScatter;
+        attribute vec3 aColor;
+        attribute float aSize;
+        attribute float aPhase;
+        uniform float uTime;
+        uniform float uMorph;
+        uniform float uPixelRatio;
+        varying vec3 vColor;
+        varying float vTwinkle;
+
+        void main() {
+          vColor = aColor;
+          float t = smoothstep(0.0, 1.0, uMorph);
+
+          // 变形过程中加入优雅旋转漩涡感
+          float swirlAngle = t * (1.0 - t) * 2.4 + uTime * 0.08 * t;
+          float c = cos(swirlAngle);
+          float s = sin(swirlAngle);
+
+          vec3 mixedPos = mix(position, aScatter, t);
+          mixedPos.xz = mat2(c, -s, s, c) * mixedPos.xz;
+          mixedPos.y += sin(uTime * 1.4 + aPhase) * (0.04 + 0.16 * t);
+
+          vTwinkle = 0.62 + 0.38 * sin(uTime * 2.8 + aPhase * 3.0);
+
+          vec4 mvPosition = modelViewMatrix * vec4(mixedPos, 1.0);
+          gl_PointSize = aSize * uPixelRatio * (52.0 / max(1.0, -mvPosition.z));
+          gl_Position = projectionMatrix * mvPosition;
+        }
+      `,
+      fragmentShader: `
+        varying vec3 vColor;
+        varying float vTwinkle;
+        void main() {
+          vec2 uv = gl_PointCoord - vec2(0.5);
+          float d = length(uv);
+          if (d > 0.5) discard;
+          float core = exp(-d * d * 22.0);
+          float halo = smoothstep(0.5, 0.0, d) * 0.55;
+          float alpha = (core + halo) * vTwinkle;
+          vec3 finalCol = mix(vColor, vec3(1.0, 0.99, 0.94), core * 0.55);
+          gl_FragColor = vec4(finalCol, alpha);
+        }
+      `,
+    });
+
+    const treePoints = new THREE.Points(treeGeo, treeMat);
+    scene.add(treePoints);
+
+    /* =========================================================
+     * 7. 树顶 3D 发光五角星 + 树身装饰球 + 树底 3D 礼物盒
+     * ========================================================= */
+    const ornamentGroup = new THREE.Group();
+    scene.add(ornamentGroup);
+
+    // 3D 五角星
+    function createStarMesh() {
+      const shape = new THREE.Shape();
+      const outerR = 0.62;
+      const innerR = 0.27;
+      for (let i = 0; i < 10; i++) {
+        const r = i % 2 === 0 ? outerR : innerR;
+        const a = (i * Math.PI) / 5 - Math.PI / 2;
+        const x = Math.cos(a) * r;
+        const y = Math.sin(a) * r;
+        if (i === 0) shape.moveTo(x, y);
+        else shape.lineTo(x, y);
+      }
+      shape.closePath();
+
+      const extrudeGeo = new THREE.ExtrudeGeometry(shape, {
+        depth: 0.16,
+        bevelEnabled: true,
+        bevelThickness: 0.06,
+        bevelSize: 0.05,
+        bevelSegments: 2,
+      });
+      extrudeGeo.center();
+
+      const starMat = new THREE.MeshStandardMaterial({
+        color: 0xffe082,
+        emissive: 0xffb703,
+        emissiveIntensity: 1.5,
+        metalness: 0.7,
+        roughness: 0.18,
+      });
+      const star = new THREE.Mesh(extrudeGeo, starMat);
+      star.position.set(0, TREE_BASE_Y + TREE_HEIGHT + 0.35, 0);
+
+      // 外圈星芒光晕
+      const halo = new THREE.Sprite(
+        new THREE.SpriteMaterial({
+          map: createRadialGlowTexture('rgba(255, 245, 200, 0.95)', 'rgba(255, 198, 72, 0.32)'),
+          transparent: true,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false,
+        })
+      );
+      halo.scale.set(2.8, 2.8, 1);
+      star.add(halo);
+      return star;
+    }
+    const topStar = createStarMesh();
+    scene.add(topStar);
+
+    // 树身金属装饰球（带聚散数据）
+    const ornamentItems = [];
+    const ornamentPalette = [0xe11d48, 0xfbbf24, 0xf8fafc, 0x38bdf8, 0xf43f5e];
+    const sphereGeo = new THREE.SphereGeometry(0.14, 16, 16);
+
+    for (let i = 0; i < 48; i++) {
+      const hNorm = 0.08 + Math.random() * 0.84;
+      const y = TREE_BASE_Y + hNorm * TREE_HEIGHT;
+      const r = (1 - hNorm) * 3.15 + 0.1;
+      const angle = (i * 2.39996) % (Math.PI * 2);
+      const homePos = new THREE.Vector3(Math.cos(angle) * r, y, Math.sin(angle) * r);
+      const scatterPos = new THREE.Vector3(
+        (Math.random() - 0.5) * 16,
+        1.5 + Math.random() * 8.5,
+        (Math.random() - 0.5) * 16
+      );
+
+      const cHex = ornamentPalette[i % ornamentPalette.length];
+      const mat = new THREE.MeshStandardMaterial({
+        color: cHex,
+        emissive: cHex,
+        emissiveIntensity: 0.25,
+        metalness: 0.82,
+        roughness: 0.18,
+      });
+      const mesh = new THREE.Mesh(sphereGeo, mat);
+      mesh.position.copy(homePos);
+      const scale = 0.78 + Math.random() * 0.55;
+      mesh.scale.setScalar(scale);
+      ornamentGroup.add(mesh);
+      ornamentItems.push({ mesh, homePos, scatterPos, phase: Math.random() * 6.28 });
+    }
+
+    // 树底 3D 圣诞礼物盒（红、白、蓝、香槟金配色 + 十字丝带）
+    const giftItems = [];
+    const giftColors = [
+      { box: 0xdc2626, ribbon: 0xfde047 },
+      { box: 0xf8fafc, ribbon: 0xe11d48 },
+      { box: 0x1d4ed8, ribbon: 0xfef08a },
+      { box: 0xb91c1c, ribbon: 0xffffff },
+      { box: 0x0f766e, ribbon: 0xfcd34d },
+      { box: 0x2563eb, ribbon: 0xffffff },
+    ];
+
+    for (let i = 0; i < 20; i++) {
+      const cfg = giftColors[i % giftColors.length];
+      const w = 0.48 + Math.random() * 0.36;
+      const h = 0.38 + Math.random() * 0.38;
+      const d = 0.48 + Math.random() * 0.36;
+
+      const gift = new THREE.Group();
+      const boxMat = new THREE.MeshStandardMaterial({
+        color: cfg.box,
+        roughness: 0.42,
+        metalness: 0.16,
+      });
+      const ribbonMat = new THREE.MeshStandardMaterial({
+        color: cfg.ribbon,
+        emissive: cfg.ribbon,
+        emissiveIntensity: 0.18,
+        roughness: 0.3,
+        metalness: 0.55,
+      });
+
+      const body = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), boxMat);
+      gift.add(body);
+
+      const band1 = new THREE.Mesh(new THREE.BoxGeometry(w + 0.03, h + 0.03, 0.08), ribbonMat);
+      const band2 = new THREE.Mesh(new THREE.BoxGeometry(0.08, h + 0.03, d + 0.03), ribbonMat);
+      gift.add(band1, band2);
+
+      const bow = new THREE.Mesh(new THREE.TorusGeometry(0.09, 0.025, 8, 16), ribbonMat);
+      bow.position.y = h * 0.52;
+      bow.rotation.x = Math.PI * 0.35;
+      gift.add(bow);
+
+      const ring = i < 12 ? 2.55 + Math.random() * 1.1 : 3.55 + Math.random() * 1.05;
+      const angle = (i / 20) * Math.PI * 2 + (Math.random() - 0.5) * 0.25;
+      const homePos = new THREE.Vector3(Math.cos(angle) * ring, h * 0.5 - 0.33, Math.sin(angle) * ring);
+      const homeRotY = Math.random() * Math.PI;
+      const scatterPos = new THREE.Vector3(
+        Math.cos(angle) * (6.2 + Math.random() * 5.2),
+        1.2 + Math.random() * 6.5,
+        Math.sin(angle) * (6.2 + Math.random() * 5.2)
+      );
+
+      gift.position.copy(homePos);
+      gift.rotation.y = homeRotY;
+      scene.add(gift);
+      giftItems.push({ mesh: gift, homePos, homeRotY, scatterPos, phase: Math.random() * 6.28 });
+    }
+
+    /* =========================================================
+     * 8. 悬浮照片墙（默认绘制 8 张精美圣诞主题插画，支持上传替换）
+     * ========================================================= */
+    const defaultCards = [
+      { title: '圣诞小蛙 · 快乐加倍', bg: ['#123c4a', '#091f2c'], accent: '#4ef2c9', motif: 'frog' },
+      { title: '极光之夜 · 星河璀璨', bg: ['#0e2a47', '#1a1b4b'], accent: '#7dd3fc', motif: 'aurora' },
+      { title: '暖冬热可可 · 甜度满分', bg: ['#431926', '#1f0c18'], accent: '#fda4af', motif: 'cocoa' },
+      { title: '雪人守护 · 冬日好运', bg: ['#143456', '#0c1c36'], accent: '#bae6fd', motif: 'snowman' },
+      { title: '圣诞铃铛 · 叮当传情', bg: ['#422a0f', '#1f1308'], accent: '#fcd34d', motif: 'bell' },
+      { title: '满载礼物 · 如约而至', bg: ['#3d1323', '#160d29'], accent: '#fb7185', motif: 'gift' },
+      { title: '星空许愿 · 岁岁年年', bg: ['#11254d', '#091124'], accent: '#fde68a', motif: 'star' },
+      { title: 'Merry Christmas · 致特别的你', bg: ['#0d3830', '#0a1c28'], accent: '#6ee7b7', motif: 'wreath' },
+    ];
+
+    function createIllustrationTexture(card) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 512;
+      canvas.height = 512;
+      const ctx = canvas.getContext('2d');
+
+      // 背景渐变
+      const grad = ctx.createLinearGradient(0, 0, 512, 512);
+      grad.addColorStop(0, card.bg[0]);
+      grad.addColorStop(1, card.bg[1]);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 512, 512);
+
+      // 装饰雪点
+      ctx.fillStyle = 'rgba(255,255,255,0.45)';
+      for (let i = 0; i < 36; i++) {
+        const x = (Math.sin(i * 91.7) * 0.5 + 0.5) * 490 + 11;
+        const y = (Math.cos(i * 43.3) * 0.5 + 0.5) * 380 + 16;
+        const r = 1.5 + (i % 4);
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 中心主题图案
+      ctx.save();
+      ctx.translate(256, 225);
+
+      if (card.motif === 'frog') {
+        // 可爱圣诞小蛙（致敬视频彩蛋）
+        ctx.fillStyle = '#5eead4';
+        ctx.beginPath();
+        ctx.arc(0, 26, 92, 0, Math.PI * 2);
+        ctx.fill();
+        // 耳/眼凸起
+        ctx.beginPath();
+        ctx.arc(-56, -42, 34, 0, Math.PI * 2);
+        ctx.arc(56, -42, 34, 0, Math.PI * 2);
+        ctx.fill();
+        // 眼睛
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(-56, -42, 20, 0, Math.PI * 2);
+        ctx.arc(56, -42, 20, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.arc(-52, -40, 10, 0, Math.PI * 2);
+        ctx.arc(60, -40, 10, 0, Math.PI * 2);
+        ctx.fill();
+        // 腮红与微笑
+        ctx.fillStyle = 'rgba(251, 113, 133, 0.55)';
+        ctx.beginPath();
+        ctx.ellipse(-52, 20, 18, 10, 0, 0, Math.PI * 2);
+        ctx.ellipse(52, 20, 18, 10, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 6;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.arc(0, 18, 28, 0.15 * Math.PI, 0.85 * Math.PI);
+        ctx.stroke();
+        // 圣诞帽
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath();
+        ctx.moveTo(-64, -58);
+        ctx.lineTo(14, -156);
+        ctx.lineTo(66, -58);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(-72, -68, 144, 22);
+        ctx.beginPath();
+        ctx.arc(16, -158, 18, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (card.motif === 'snowman') {
+        ctx.fillStyle = '#f8fafc';
+        ctx.beginPath();
+        ctx.arc(0, 62, 66, 0, Math.PI * 2);
+        ctx.arc(0, -28, 46, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#e11d48';
+        ctx.fillRect(-42, 10, 84, 16);
+        ctx.fillRect(14, 18, 16, 44);
+        ctx.fillStyle = '#f97316';
+        ctx.beginPath();
+        ctx.moveTo(0, -28);
+        ctx.lineTo(36, -20);
+        ctx.lineTo(0, -14);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.arc(-16, -38, 6, 0, Math.PI * 2);
+        ctx.arc(16, -38, 6, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (card.motif === 'star') {
+        ctx.fillStyle = '#fde68a';
+        ctx.shadowColor = '#fbbf24';
+        ctx.shadowBlur = 36;
+        ctx.beginPath();
+        for (let i = 0; i < 10; i++) {
+          const r = i % 2 === 0 ? 102 : 44;
+          const a = (i * Math.PI) / 5 - Math.PI / 2;
+          if (i === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+          else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+        }
+        ctx.closePath();
+        ctx.fill();
+      } else {
+        // 精致光环与节日图标
+        ctx.strokeStyle = card.accent;
+        ctx.lineWidth = 8;
+        ctx.shadowColor = card.accent;
+        ctx.shadowBlur = 24;
+        ctx.beginPath();
+        ctx.arc(0, 0, 92, 0, Math.PI * 2);
+        ctx.stroke();
+
+        const emojiMap = {
+          aurora: '🌌',
+          cocoa: '☕',
+          bell: '🔔',
+          gift: '🎁',
+          wreath: '🎄',
+        };
+        ctx.shadowBlur = 0;
+        ctx.font = '96px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(emojiMap[card.motif] || '✨', 0, 8);
+      }
+      ctx.restore();
+
+      // 底部拍立得字幕区
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
+      ctx.fillRect(0, 418, 512, 94);
+      ctx.fillStyle = '#1e293b';
+      ctx.font = '600 24px "Noto Sans SC", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(card.title, 256, 466);
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    const photoCards = [];
+    const photoRayTargets = [];
+    const photoGroup = new THREE.Group();
+    scene.add(photoGroup);
+
+    defaultCards.forEach((cardInfo, idx) => {
+      const cardGroup = new THREE.Group();
+
+      // 金色发光外框
+      const frameMesh = new THREE.Mesh(
+        new THREE.BoxGeometry(1.52, 1.52, 0.06),
+        new THREE.MeshStandardMaterial({
+          color: 0xf5d380,
+          emissive: 0xd99b26,
+          emissiveIntensity: 0.42,
+          metalness: 0.72,
+          roughness: 0.25,
+        })
+      );
+      cardGroup.add(frameMesh);
+
+      const photoMat = new THREE.MeshBasicMaterial({
+        map: createIllustrationTexture(cardInfo),
+      });
+      const photoFace = new THREE.Mesh(new THREE.PlaneGeometry(1.38, 1.38), photoMat);
+      photoFace.position.z = 0.036;
+      photoFace.userData.photoIndex = idx;
+      cardGroup.add(photoFace);
+
+      // 背面也放同样纹理，旋转时不穿帮
+      const photoBack = new THREE.Mesh(new THREE.PlaneGeometry(1.38, 1.38), photoMat);
+      photoBack.position.z = -0.036;
+      photoBack.rotation.y = Math.PI;
+      photoBack.userData.photoIndex = idx;
+      cardGroup.add(photoBack);
+
+      const angle = (idx / defaultCards.length) * Math.PI * 2;
+      const hRatio = 0.22 + (idx % 4) * 0.19;
+      const treeR = (1 - hRatio) * 3.15 + 1.15;
+      const homePos = new THREE.Vector3(
+        Math.cos(angle) * treeR,
+        TREE_BASE_Y + hRatio * TREE_HEIGHT,
+        Math.sin(angle) * treeR
+      );
+      const scatterPos = new THREE.Vector3(
+        Math.cos(angle + 0.4) * (5.2 + (idx % 3) * 1.4),
+        2.6 + (idx % 4) * 1.45,
+        Math.sin(angle + 0.4) * (5.2 + (idx % 3) * 1.4)
+      );
+
+      cardGroup.position.copy(homePos);
+      photoGroup.add(cardGroup);
+      photoRayTargets.push(photoFace, photoBack);
+
+      photoCards.push({
+        index: idx,
+        group: cardGroup,
+        material: photoMat,
+        caption: cardInfo.title,
+        homePos,
+        scatterPos,
+        orbitAngle: angle,
+        phase: idx * 0.9,
+      });
+    });
+
+    /* =========================================================
+     * 9. 星空背景 + 3D 飘落雪花
+     * ========================================================= */
+    // 远景星空
+    const starCount = 900;
+    const starPos = new Float32Array(starCount * 3);
+    for (let i = 0; i < starCount; i++) {
+      const r = 42 + Math.random() * 48;
+      const theta = Math.random() * Math.PI * 2;
+      const phi = Math.random() * Math.PI * 0.55;
+      starPos[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+      starPos[i * 3 + 1] = r * Math.cos(phi) + 2;
+      starPos[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
+    }
+    const starGeo = new THREE.BufferGeometry();
+    starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+    const starField = new THREE.Points(
+      starGeo,
+      new THREE.PointsMaterial({
+        color: 0xdbeafe,
+        size: 0.22,
+        transparent: true,
+        opacity: 0.78,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      })
+    );
+    scene.add(starField);
+
+    // 3D 飘雪
+    const snowCount = 1100;
+    const snowPos = new Float32Array(snowCount * 3);
+    const snowSpeeds = new Float32Array(snowCount);
+    for (let i = 0; i < snowCount; i++) {
+      snowPos[i * 3] = (Math.random() - 0.5) * 44;
+      snowPos[i * 3 + 1] = Math.random() * 26;
+      snowPos[i * 3 + 2] = (Math.random() - 0.5) * 44;
+      snowSpeeds[i] = 0.45 + Math.random() * 0.85;
+    }
+    const snowGeo = new THREE.BufferGeometry();
+    snowGeo.setAttribute('position', new THREE.BufferAttribute(snowPos, 3));
+    const snowMat = new THREE.PointsMaterial({
+      map: createRadialGlowTexture('rgba(255,255,255,0.95)', 'rgba(215,238,255,0.45)'),
+      size: 0.34,
+      transparent: true,
+      opacity: 0.85,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    });
+    const snowPoints = new THREE.Points(snowGeo, snowMat);
+    scene.add(snowPoints);
+
+    /* =========================================================
+     * 10. 内置 Web Audio API 圣诞八音盒（零外部音频依赖）
+     * ========================================================= */
+    let audioCtx = null;
+    let musicTimer = null;
+    let melodyStep = 0;
+
+    // 《Jingle Bells》轻柔八音盒旋律（音符频率 Hz 与时长拍数）
+    const jingleMelody = [
+      [659.25, 1], [659.25, 1], [659.25, 2],
+      [659.25, 1], [659.25, 1], [659.25, 2],
+      [659.25, 1], [783.99, 1], [523.25, 1.5], [587.33, 0.5], [659.25, 4],
+      [698.46, 1], [698.46, 1], [698.46, 1.5], [698.46, 0.5],
+      [698.46, 1], [659.25, 1], [659.25, 1], [659.25, 0.5], [659.25, 0.5],
+      [659.25, 1], [587.33, 1], [587.33, 1], [659.25, 1], [587.33, 2], [783.99, 2],
+    ];
+
+    function playBellNote(freq, durationSec) {
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const overtone = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now);
+      overtone.type = 'triangle';
+      overtone.frequency.setValueAtTime(freq * 2, now);
+
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(0.11, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + durationSec * 1.35);
+
+      const overGain = audioCtx.createGain();
+      overGain.gain.value = 0.16;
+
+      osc.connect(gain);
+      overtone.connect(overGain);
+      overGain.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      osc.start(now);
+      overtone.start(now);
+      osc.stop(now + durationSec * 1.4);
+      overtone.stop(now + durationSec * 1.4);
+    }
+
+    function scheduleNextNote() {
+      if (!state.musicEnabled) return;
+      const [freq, beats] = jingleMelody[melodyStep % jingleMelody.length];
+      melodyStep++;
+      const beatMs = 310;
+      playBellNote(freq, (beats * beatMs) / 1000);
+      musicTimer = setTimeout(scheduleNextNote, beats * beatMs);
+    }
+
+    function toggleMusic() {
+      state.musicEnabled = !state.musicEnabled;
+      const btn = document.getElementById('btn-music');
+      btn.classList.toggle('active', state.musicEnabled);
+      if (state.musicEnabled) {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        scheduleNextNote();
+        showToast('♪ 已开启圣诞八音盒旋律');
+      } else {
+        clearTimeout(musicTimer);
+        showToast('已暂停背景音乐');
+      }
+    }
+
+    /* =========================================================
+     * 11. 交互控制：聚散、照片特写、长按、点击相框、上传照片
+     * ========================================================= */
+    const btnMorph = document.getElementById('btn-morph');
+    const morphLabel = document.getElementById('morph-label');
+    const photoFocusBar = document.getElementById('photo-focus-bar');
+    const photoCaptionEl = document.getElementById('photo-caption');
+    const btnPhotoFocus = document.getElementById('btn-photo-focus');
+
+    function setScattered(flag) {
+      state.scattered = flag;
+      btnMorph.classList.toggle('active', flag);
+      morphLabel.textContent = flag ? '聚合' : '散开';
+      if (!flag && state.focusedPhotoIndex !== -1) {
+        closePhotoFocus();
+      }
+    }
+
+    function focusPhoto(index) {
+      const normalized = ((index % photoCards.length) + photoCards.length) % photoCards.length;
+      state.focusedPhotoIndex = normalized;
+      setScattered(true);
+      photoCaptionEl.textContent = photoCards[normalized].caption;
+      photoFocusBar.classList.add('visible');
+      btnPhotoFocus.classList.add('active');
+      controls.autoRotate = false;
+    }
+
+    function closePhotoFocus() {
+      state.focusedPhotoIndex = -1;
+      photoFocusBar.classList.remove('visible');
+      btnPhotoFocus.classList.remove('active');
+      controls.autoRotate = true;
+    }
+
+    // 按钮事件绑定
+    document.getElementById('btn-aurora').addEventListener('click', (e) => {
+      state.auroraEnabled = !state.auroraEnabled;
+      e.currentTarget.classList.toggle('active', state.auroraEnabled);
+    });
+
+    document.getElementById('btn-snow').addEventListener('click', (e) => {
+      state.snowEnabled = !state.snowEnabled;
+      e.currentTarget.classList.toggle('active', state.snowEnabled);
+      snowPoints.visible = state.snowEnabled;
+    });
+
+    document.getElementById('btn-music').addEventListener('click', toggleMusic);
+
+    btnMorph.addEventListener('click', () => {
+      if (state.focusedPhotoIndex !== -1) {
+        closePhotoFocus();
+        setScattered(false);
+      } else {
+        setScattered(!state.scattered);
+      }
+    });
+
+    btnPhotoFocus.addEventListener('click', () => {
+      if (state.focusedPhotoIndex === -1) {
+        focusPhoto(0);
+      } else {
+        closePhotoFocus();
+      }
+    });
+
+    document.getElementById('btn-prev-photo').addEventListener('click', () => {
+      focusPhoto(state.focusedPhotoIndex - 1);
+    });
+    document.getElementById('btn-next-photo').addEventListener('click', () => {
+      focusPhoto(state.focusedPhotoIndex + 1);
+    });
+    document.getElementById('btn-close-photo').addEventListener('click', () => {
+      closePhotoFocus();
+      setScattered(false);
+    });
+
+    // 上传自定义照片
+    const fileInput = document.getElementById('photo-upload-input');
+    document.getElementById('btn-upload-photo').addEventListener('click', () => {
+      fileInput.click();
+    });
+
+    fileInput.addEventListener('change', (e) => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      files.forEach((file, i) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            // 将上传照片绘入正方形拍立得画布，保持居中裁切
+            const c = document.createElement('canvas');
+            c.width = 512;
+            c.height = 512;
+            const ctx = c.getContext('2d');
+            ctx.fillStyle = '#0f172a';
+            ctx.fillRect(0, 0, 512, 512);
+            const s = Math.min(img.width, img.height);
+            const sx = (img.width - s) / 2;
+            const sy = (img.height - s) / 2;
+            ctx.drawImage(img, sx, sy, s, s, 16, 16, 480, 408);
+            ctx.fillStyle = 'rgba(255,255,255,0.95)';
+            ctx.fillRect(0, 424, 512, 88);
+            ctx.fillStyle = '#1e293b';
+            ctx.font = '600 22px "Noto Sans SC", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            const cleanName = file.name.replace(/\.[^.]+$/, '').slice(0, 16) || '专属圣诞回忆';
+            ctx.fillText(cleanName, 256, 468);
+
+            const tex = new THREE.CanvasTexture(c);
+            tex.colorSpace = THREE.SRGBColorSpace;
+            const targetCard = photoCards[i % photoCards.length];
+            targetCard.material.map = tex;
+            targetCard.material.needsUpdate = true;
+            targetCard.caption = cleanName;
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+      showToast(`已替换 ${Math.min(files.length, photoCards.length)} 张专属照片，点击相框即可放大预览`);
+      fileInput.value = '';
+    });
+
+    // 编辑祝福语弹窗
+    const modal = document.getElementById('greeting-modal');
+    const inputGreeting = document.getElementById('input-greeting');
+    const inputTitle = document.getElementById('input-title');
+
+    document.getElementById('btn-edit-greeting').addEventListener('click', () => {
+      inputGreeting.value = state.greeting;
+      inputTitle.value = state.title;
+      modal.classList.add('show');
+      setTimeout(() => inputGreeting.focus(), 60);
+    });
+
+    document.getElementById('btn-cancel-modal').addEventListener('click', () => {
+      modal.classList.remove('show');
+    });
+
+    document.getElementById('btn-save-modal').addEventListener('click', () => {
+      const nextMsg = inputGreeting.value.trim() || '小嘟嘟，圣诞快乐！ ✨';
+      const nextTitle = inputTitle.value.trim() || 'Merry Christmas';
+      state.greeting = nextMsg;
+      state.title = nextTitle;
+      greetingDisplay.textContent = nextMsg;
+      mainTitleEl.textContent = nextTitle;
+      localStorage.setItem('aurora_noel_greeting', nextMsg);
+      localStorage.setItem('aurora_noel_title', nextTitle);
+      modal.classList.remove('show');
+      showToast('✨ 专属祝福语已更新');
+    });
+
+    // 生成分享链接（携带祝福语与标题）
+    document.getElementById('btn-share').addEventListener('click', async () => {
+      const shareUrl = new URL(window.location.href);
+      shareUrl.searchParams.set('msg', state.greeting);
+      if (state.title !== 'Merry Christmas') {
+        shareUrl.searchParams.set('title', state.title);
+      } else {
+        shareUrl.searchParams.delete('title');
+      }
+      try {
+        await navigator.clipboard.writeText(shareUrl.toString());
+        showToast('🔗 已复制专属祝福链接，直接发给 ta 吧！');
+      } catch {
+        prompt('复制下面链接发给 ta：', shareUrl.toString());
+      }
+    });
+
+    // Raycaster 点击相框 + 长按聚散
+    const raycaster = new THREE.Raycaster();
+    const pointerNdc = new THREE.Vector2();
+
+    renderer.domElement.addEventListener('pointerdown', (e) => {
+      state.pointerDownPos = { x: e.clientX, y: e.clientY };
+      state.isDragging = false;
+      state.longPressTriggered = false;
+      clearTimeout(state.longPressTimer);
+      state.longPressTimer = setTimeout(() => {
+        if (!state.isDragging) {
+          state.longPressTriggered = true;
+          if (state.focusedPhotoIndex !== -1) {
+            closePhotoFocus();
+            setScattered(false);
+          } else {
+            setScattered(!state.scattered);
+          }
+        }
+      }, 460);
+    });
+
+    renderer.domElement.addEventListener('pointermove', (e) => {
+      const dx = e.clientX - state.pointerDownPos.x;
+      const dy = e.clientY - state.pointerDownPos.y;
+      if (Math.hypot(dx, dy) > 8) {
+        state.isDragging = true;
+        clearTimeout(state.longPressTimer);
+      }
+    });
+
+    renderer.domElement.addEventListener('pointerup', (e) => {
+      clearTimeout(state.longPressTimer);
+      if (state.isDragging || state.longPressTriggered) return;
+
+      pointerNdc.x = (e.clientX / window.innerWidth) * 2 - 1;
+      pointerNdc.y = -(e.clientY / window.innerHeight) * 2 + 1;
+      raycaster.setFromCamera(pointerNdc, camera);
+      const hits = raycaster.intersectObjects(photoRayTargets, false);
+      if (hits.length > 0) {
+        const idx = hits[0].object.userData.photoIndex;
+        if (state.focusedPhotoIndex === idx) {
+          closePhotoFocus();
+        } else {
+          focusPhoto(idx);
+        }
+      } else if (state.focusedPhotoIndex !== -1) {
+        closePhotoFocus();
+      }
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (modal.classList.contains('show')) return;
+      if (e.code === 'Space') {
+        e.preventDefault();
+        setScattered(!state.scattered);
+      } else if (e.code === 'Escape' && state.focusedPhotoIndex !== -1) {
+        closePhotoFocus();
+      } else if (e.code === 'ArrowRight' && state.focusedPhotoIndex !== -1) {
+        focusPhoto(state.focusedPhotoIndex + 1);
+      } else if (e.code === 'ArrowLeft' && state.focusedPhotoIndex !== -1) {
+        focusPhoto(state.focusedPhotoIndex - 1);
+      }
+    });
+
+    /* =========================================================
+     * 12. 摄像头 AI 手势控制（按需加载 MediaPipe Hands）
+     * ========================================================= */
+    const gesturePanel = document.getElementById('gesture-panel');
+    const gestureDot = document.getElementById('gesture-dot');
+    const gestureTitle = document.getElementById('gesture-title');
+    const gestureDetected = document.getElementById('gesture-detected');
+    const gestureVideo = document.getElementById('gesture-video');
+    const gestureCanvas = document.getElementById('gesture-canvas');
+    const gestureCtx = gestureCanvas.getContext('2d');
+    const btnGestureToggle = document.getElementById('btn-gesture-toggle');
+
+    let mediaStream = null;
+    let handsInstance = null;
+    let gestureLoopRunning = false;
+    let lastGestureActionTime = 0;
+
+    function loadScript(src) {
+      return new Promise((resolve, reject) => {
+        if (document.querySelector(`script[src="${src}"]`)) return resolve();
+        const s = document.createElement('script');
+        s.src = src;
+        s.crossOrigin = 'anonymous';
+        s.onload = resolve;
+        s.onerror = reject;
+        document.head.appendChild(s);
+      });
+    }
+
+    function classifyHandGesture(landmarks) {
+      const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+      const wrist = landmarks[0];
+      const tips = [8, 12, 16, 20];
+      const pips = [6, 10, 14, 18];
+      let extended = 0;
+      for (let i = 0; i < 4; i++) {
+        if (dist(landmarks[tips[i]], wrist) > dist(landmarks[pips[i]], wrist) * 1.12) {
+          extended++;
+        }
+      }
+      const pinchDist = dist(landmarks[4], landmarks[8]);
+      if (pinchDist < 0.055) return 'pinch';
+      if (extended >= 4) return 'open';
+      if (extended <= 1) return 'fist';
+      return 'idle';
+    }
+
+    async function startGestureControl() {
+      try {
+        gestureTitle.textContent = '正在启动摄像头...';
+        gesturePanel.classList.remove('collapsed');
+        gesturePanel.classList.add('open');
+
+        mediaStream = await navigator.mediaDevices.getUserMedia({
+          video: { width: 320, height: 240, facingMode: 'user' },
+          audio: false,
+        });
+        gestureVideo.srcObject = mediaStream;
+        await gestureVideo.play();
+
+        await loadScript('https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/hands.js');
+        if (!window.Hands) throw new Error('MediaPipe Hands 加载失败');
+
+        handsInstance = new window.Hands({
+          locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/${file}`,
+        });
+        handsInstance.setOptions({
+          maxNumHands: 1,
+          modelComplexity: 0,
+          minDetectionConfidence: 0.65,
+          minTrackingConfidence: 0.6,
+        });
+
+        handsInstance.onResults((results) => {
+          gestureCtx.clearRect(0, 0, gestureCanvas.width, gestureCanvas.height);
+          const lms = results.multiHandLandmarks && results.multiHandLandmarks[0];
+          if (!lms) {
+            gestureDetected.textContent = '请将手移入画面';
+            state.handTargetAzimuth = null;
+            return;
+          }
+
+          // 绘制手部关键点
+          gestureCtx.fillStyle = '#4ef2c9';
+          for (const pt of lms) {
+            gestureCtx.beginPath();
+            gestureCtx.arc(pt.x * gestureCanvas.width, pt.y * gestureCanvas.height, 2.5, 0, Math.PI * 2);
+            gestureCtx.fill();
+          }
+
+          const g = classifyHandGesture(lms);
+          const now = performance.now();
+
+          if (g === 'open') {
+            gestureDetected.textContent = '🖐 张手：星海散开';
+            state.handTargetAzimuth = (0.5 - lms[9].x) * 3.2;
+            if (!state.scattered && now - lastGestureActionTime > 700) {
+              setScattered(true);
+              lastGestureActionTime = now;
+            }
+          } else if (g === 'pinch') {
+            gestureDetected.textContent = '👌 捏合：照片特写';
+            if (now - lastGestureActionTime > 1200) {
+              const nextIdx = state.focusedPhotoIndex === -1 ? 0 : state.focusedPhotoIndex + 1;
+              focusPhoto(nextIdx);
+              lastGestureActionTime = now;
+            }
+          } else if (g === 'fist') {
+            gestureDetected.textContent = '✊ 握拳：聚合成树';
+            state.handTargetAzimuth = null;
+            if ((state.scattered || state.focusedPhotoIndex !== -1) && now - lastGestureActionTime > 700) {
+              closePhotoFocus();
+              setScattered(false);
+              lastGestureActionTime = now;
+            }
+          } else {
+            gestureDetected.textContent = '✨ 手部已追踪';
+          }
+        });
+
+        state.gestureEnabled = true;
+        gestureLoopRunning = true;
+        gestureDot.classList.add('on');
+        gestureTitle.textContent = '手势控制：运行中';
+        btnGestureToggle.classList.add('active');
+        showToast('✋ 摄像头手势控制已开启');
+
+        const processFrame = async () => {
+          if (!gestureLoopRunning) return;
+          if (gestureVideo.readyState >= 2 && handsInstance) {
+            try {
+              await handsInstance.send({ image: gestureVideo });
+            } catch {}
+          }
+          requestAnimationFrame(processFrame);
+        };
+        processFrame();
+      } catch (err) {
+        stopGestureControl();
+        showToast('无法开启摄像头手势（请允许摄像头权限或直接使用鼠标/触屏）');
+      }
+    }
+
+    function stopGestureControl() {
+      gestureLoopRunning = false;
+      state.gestureEnabled = false;
+      state.handTargetAzimuth = null;
+      if (mediaStream) {
+        mediaStream.getTracks().forEach((t) => t.stop());
+        mediaStream = null;
+      }
+      gestureVideo.srcObject = null;
+      gestureDot.classList.remove('on');
+      gestureTitle.textContent = '手势控制：未开启';
+      gesturePanel.classList.remove('open');
+      gesturePanel.classList.add('collapsed');
+      btnGestureToggle.classList.remove('active');
+    }
+
+    btnGestureToggle.addEventListener('click', () => {
+      if (state.gestureEnabled) stopGestureControl();
+      else startGestureControl();
+    });
+
+    /* =========================================================
+     * 13. 渲染主循环与 FPS 监控
+     * ========================================================= */
+    const clock = new THREE.Clock();
+    const tmpVec = new THREE.Vector3();
+    const camDir = new THREE.Vector3();
+    let frameCounter = 0;
+    let lastFpsCheck = performance.now();
+    const fpsEl = document.getElementById('perf-fps');
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const elapsed = clock.getElapsedTime();
+
+      // 平滑聚散进度
+      const targetMorph = state.scattered ? 1 : 0;
+      state.morphProgress += (targetMorph - state.morphProgress) * Math.min(1, dt * 3.8);
+      const m = state.morphProgress;
+
+      // 更新极光与粒子着色器
+      auroraUniforms.uTime.value = elapsed;
+      const targetAuroraOp = state.auroraEnabled ? 1.0 : 0.0;
+      auroraUniforms.uOpacity.value += (targetAuroraOp - auroraUniforms.uOpacity.value) * Math.min(1, dt * 4);
+      treeUniforms.uTime.value = elapsed;
+      treeUniforms.uMorph.value = m;
+
+      // 树顶五角星自转与微浮
+      topStar.rotation.y = elapsed * 0.85;
+      topStar.position.y = TREE_BASE_Y + TREE_HEIGHT + 0.35 + Math.sin(elapsed * 2.1) * 0.08 + m * 1.1;
+      const starScale = 1 + Math.sin(elapsed * 3.2) * 0.05;
+      topStar.scale.setScalar(starScale);
+
+      // 装饰球随聚散平滑移动
+      for (const item of ornamentItems) {
+        tmpVec.lerpVectors(item.homePos, item.scatterPos, m);
+        tmpVec.y += Math.sin(elapsed * 1.6 + item.phase) * (0.03 + 0.14 * m);
+        item.mesh.position.copy(tmpVec);
+      }
+
+      // 树底礼物盒随聚散漂浮与归位
+      for (const gift of giftItems) {
+        tmpVec.lerpVectors(gift.homePos, gift.scatterPos, m);
+        tmpVec.y += Math.sin(elapsed * 1.4 + gift.phase) * 0.2 * m;
+        gift.mesh.position.copy(tmpVec);
+        gift.mesh.rotation.x = m * Math.sin(elapsed + gift.phase) * 0.45;
+        gift.mesh.rotation.y = gift.homeRotY + m * elapsed * 0.4;
+      }
+
+      // 悬浮照片墙：正常环绕 vs 特写放大到镜头前
+      camera.getWorldDirection(camDir);
+      const focusTargetPos = camera.position.clone().addScaledVector(camDir, 5.1);
+
+      for (const card of photoCards) {
+        const isFocused = state.focusedPhotoIndex === card.index;
+        if (isFocused) {
+          card.group.position.lerp(focusTargetPos, Math.min(1, dt * 6.5));
+          card.group.lookAt(camera.position);
+          const s = THREE.MathUtils.lerp(card.group.scale.x, 1.38, Math.min(1, dt * 6.5));
+          card.group.scale.setScalar(s);
+        } else {
+          const basePos = tmpVec.lerpVectors(card.homePos, card.scatterPos, m);
+          // 轻微环绕飘浮
+          const floatY = Math.sin(elapsed * 1.3 + card.phase) * 0.18;
+          card.group.position.lerp(
+            new THREE.Vector3(basePos.x, basePos.y + floatY, basePos.z),
+            Math.min(1, dt * 4.5)
+          );
+          card.group.lookAt(camera.position.x, card.group.position.y, camera.position.z);
+          const targetScale = state.focusedPhotoIndex !== -1 ? 0.72 : 1.0;
+          const s = THREE.MathUtils.lerp(card.group.scale.x, targetScale, Math.min(1, dt * 5));
+          card.group.scale.setScalar(s);
+        }
+      }
+
+      // 3D 飘雪更新
+      if (state.snowEnabled) {
+        const posArr = snowGeo.attributes.position.array;
+        for (let i = 0; i < snowCount; i++) {
+          posArr[i * 3 + 1] -= snowSpeeds[i] * dt * 1.7;
+          posArr[i * 3] += Math.sin(elapsed * 0.7 + i) * dt * 0.25;
+          if (posArr[i * 3 + 1] < -0.5) {
+            posArr[i * 3 + 1] = 24 + Math.random() * 3;
+            posArr[i * 3] = (Math.random() - 0.5) * 44;
+            posArr[i * 3 + 2] = (Math.random() - 0.5) * 44;
+          }
+        }
+        snowGeo.attributes.position.needsUpdate = true;
+      }
+
+      // 手势左右旋转视角映射
+      if (state.handTargetAzimuth !== null) {
+        const radius = Math.hypot(camera.position.x, camera.position.z);
+        const curA = Math.atan2(camera.position.x, camera.position.z);
+        const nextA = THREE.MathUtils.lerp(curA, state.handTargetAzimuth, Math.min(1, dt * 2.5));
+        camera.position.x = Math.sin(nextA) * radius;
+        camera.position.z = Math.cos(nextA) * radius;
+      }
+
+      controls.update();
+      renderer.render(scene, camera);
+
+      // FPS 统计
+      frameCounter++;
+      const now = performance.now();
+      if (now - lastFpsCheck >= 600) {
+        const fps = Math.round((frameCounter * 1000) / (now - lastFpsCheck));
+        fpsEl.textContent = `${fps} FPS`;
+        frameCounter = 0;
+        lastFpsCheck = now;
+      }
+    }
+    animate();
+
+    // 窗口自适应
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      treeUniforms.uPixelRatio.value = Math.min(window.devicePixelRatio, 2);
+    });
+  </script>
+</body>
+</html>
